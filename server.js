@@ -193,12 +193,12 @@ const CASES = {
     ],
     extra: "Студенту ранее объявлены 2 выговора за нарушения того же рода",
     explanation: "Извините.",
-    reference: 2.75
+    reference: 2.45
   },
   20: {
     id: 20, type: "Шум", title: "Шум 1",
     description: "Студент нарушал режим тишины в ночное время.",
-    extra: "Студент громко слушал музыку в период с 22:04 по 05:10. На просьбы снизить громкость не реагировал.",
+    extra: "Студент громко слушал музыку в период с 22.04 по 05.10. На просьбы снизить громкость не реагировал.",
     fields: [],
     explanation: "Извините. Я не могу без музыки.",
     reference: 1.31
@@ -287,7 +287,7 @@ const HTML = `<!DOCTYPE html>
   .social-icon {
     width: 40px;
     height: 40px;
-    border-radius: 10px;
+    border-radius: 50%;
     flex-shrink: 0;
   }
 
@@ -305,7 +305,9 @@ const HTML = `<!DOCTYPE html>
   }
 
   .card {
-    background: #fff;
+    background:
+      linear-gradient(90deg, #d5e0de, #d5e0de) 0 0 / 100% 4px no-repeat,
+      #fff;
     border-radius: 20px;
     padding: 32px 36px;
     max-width: 520px;
@@ -318,57 +320,37 @@ const HTML = `<!DOCTYPE html>
   .card::before {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0;
+    top: 0; left: 0;
     height: 4px;
-    background: linear-gradient(90deg, #1e4b49, #3a7a72, #1e4b49);
+    width: var(--progress, 0%);
+    background: linear-gradient(90deg, #1e4b49, #3a7a72);
+    transition: width 0.5s ease;
+    z-index: 1;
   }
 
-  .header {
+  .case-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
-  }
-
-  .header-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #1e4b49;
-    letter-spacing: 0.5px;
-  }
-
-  .header-counter {
-    font-size: 15px;
-    font-weight: 600;
-    color: #999;
-    background: #e8f0ef;
-    padding: 4px 14px;
-    border-radius: 20px;
-  }
-
-  .progress-bar {
-    width: 100%;
-    height: 4px;
-    background: #d5e0de;
-    border-radius: 2px;
-    margin-bottom: 24px;
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #1e4b49, #3a7a72);
-    border-radius: 2px;
-    transition: width 0.5s ease;
+    margin-bottom: 10px;
   }
 
   .case-type {
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
     color: #1e4b49;
     text-transform: uppercase;
     letter-spacing: 1px;
-    margin-bottom: 4px;
+  }
+
+  .header-counter {
+    font-size: 14px;
+    font-weight: 600;
+    color: #999;
+    background: #e8f0ef;
+    padding: 4px 12px;
+    border-radius: 20px;
+    flex-shrink: 0;
   }
 
   h2 {
@@ -544,7 +526,6 @@ const HTML = `<!DOCTYPE html>
   }
 
   .submit-btn:disabled {
-    opacity: 0.5;
     cursor: not-allowed;
     transform: none;
   }
@@ -724,7 +705,7 @@ const HTML = `<!DOCTYPE html>
   }
 
   .final-percent-label {
-    font-size: 14px;
+    font-size: 12px;
     color: #999;
     margin-top: 4px;
   }
@@ -900,16 +881,11 @@ const HTML = `<!DOCTYPE html>
   </a>
 
 <div class="card" id="app">
-  <div class="header">
-    <span class="header-title">🎮 Мини-игра ДК</span>
-    <span class="header-counter" id="counter">1/23</span>
-  </div>
-  <div class="progress-bar">
-    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
-  </div>
-
   <div id="screen-game">
-    <div class="case-type" id="case-type"></div>
+    <div class="case-header">
+      <div class="case-type" id="case-type"></div>
+      <span class="header-counter" id="counter">1/23</span>
+    </div>
     <div class="case-desc" id="case-desc"></div>
 
     <div class="data-block" id="data-block"></div>
@@ -1030,13 +1006,14 @@ const HTML = `<!DOCTYPE html>
   function showCase(index) {
     const c = cases[index];
     document.getElementById('counter').textContent = (index + 1) + '/' + cases.length;
-    document.getElementById('progress-fill').style.width = ((index) / cases.length * 100) + '%';
+    document.getElementById('app').style.setProperty('--progress', ((index) / cases.length * 100) + '%');
 
     document.getElementById('case-type').textContent = c.type;
     document.getElementById('case-desc').textContent = c.description;
 
     const dataBlock = document.getElementById('data-block');
     dataBlock.innerHTML = '';
+    dataBlock.style.display = '';
     if (c.fields && c.fields.length > 0) {
       c.fields.forEach(f => {
         const row = document.createElement('div');
@@ -1061,7 +1038,10 @@ const HTML = `<!DOCTYPE html>
 
     document.getElementById('slider').value = 1.5;
     updateSlider();
-    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').disabled = true;
+    setTimeout(() => {
+      document.getElementById('submit-btn').disabled = false;
+    }, 1000);
 
     document.getElementById('screen-game').classList.remove('hidden');
     document.getElementById('screen-final').classList.add('hidden');
@@ -1147,7 +1127,7 @@ const HTML = `<!DOCTYPE html>
   function showFinalResults() {
     document.getElementById('screen-game').classList.add('hidden');
     document.getElementById('screen-final').classList.remove('hidden');
-    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('app').style.setProperty('--progress', '100%');
     document.getElementById('counter').textContent = '\u2705';
 
     const totalAcc = answers.reduce((s, a) => s + a.accuracy, 0);
@@ -1169,8 +1149,8 @@ const HTML = `<!DOCTYPE html>
     arc.style.stroke = color;
     document.getElementById('final-percent').textContent = avgAcc + '%';
     document.getElementById('final-percent').style.color = color;
-    document.getElementById('final-min').textContent = worstCase + '%';
-    document.getElementById('final-max').textContent = bestCase + '%';
+    document.getElementById('final-min').textContent = bestCase + '%';
+    document.getElementById('final-max').textContent = worstCase + '%';
 
     let emoji, verdict;
     if (avgAcc >= 85) {
