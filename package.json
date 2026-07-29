@@ -1,0 +1,11 @@
+{
+  "name": "dk-minigame",
+  "version": "1.0.0",
+  "description": "Мини-игра ДК — угадай дисциплинарное взыскание",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
